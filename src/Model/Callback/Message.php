@@ -27,7 +27,20 @@ class Message
     protected $attachments;
 
     /**
-     * @var string|null
+     * Meta sends two different shapes under `reply_to`, and both Messenger and
+     * Instagram can send either one:
+     *
+     *   reply to a message: ['mid' => '{quoted message mid}']
+     *   reply to a story:   ['story' => ['url' => '{url}', 'id' => '{story id}']]
+     *
+     * Upstream keeps only `reply_to.mid` and stores it as a string. This fork keeps
+     * the whole array so that story replies survive, which is why the type here is
+     * array and not string.
+     *
+     * Use isMessageReply() / isStoryReply() to tell the two apart, rather than
+     * inspecting the array returned by getReplyTo().
+     *
+     * @var array|null
      */
     protected $replyTo;
 
@@ -53,6 +66,7 @@ class Message
      *
      * @param string $text
      * @param string $quickReply
+     * @param array|null $replyTo
      */
     public function __construct(
         string $messageId,
@@ -140,6 +154,46 @@ class Message
         return $this->replyTo !== null;
     }
 
+    /**
+     * The mid of the message this one quotes, or null when this is not a message reply.
+     */
+    public function getReplyToMid(): ?string
+    {
+        if (!is_array($this->replyTo)) {
+            return null;
+        }
+
+        $mid = $this->replyTo['mid'] ?? null;
+
+        return is_string($mid) && $mid !== '' ? $mid : null;
+    }
+
+    /**
+     * The story this message replies to, or null when this is not a story reply.
+     *
+     * @return array|null
+     */
+    public function getReplyToStory(): ?array
+    {
+        if (!is_array($this->replyTo)) {
+            return null;
+        }
+
+        $story = $this->replyTo['story'] ?? null;
+
+        return is_array($story) && $story !== [] ? $story : null;
+    }
+
+    public function isMessageReply(): bool
+    {
+        return $this->getReplyToMid() !== null;
+    }
+
+    public function isStoryReply(): bool
+    {
+        return $this->getReplyToStory() !== null;
+    }
+
     public function setEntities($entities): array
     {
         $this->entities = $entities;
@@ -186,25 +240,29 @@ class Message
         $attachments = $callbackData['attachments'] ?? [];
         $quickReply = $callbackData['quick_reply']['payload'] ?? null;
 
-        // << FB reply to >>
+        // `reply_to` carries one of two shapes. Which one arrives depends on what the
+        // user replied to, NOT on the platform: Messenger and Instagram both send
+        // either shape.
+        //
+        // << reply to a message >> (Messenger and Instagram)
         // [
-        //      "mid" => "{mid}",
-        //      "text" => "supersport",
-        //      "reply_to" => [
-        //          "mid" => "{mid}",
-        //      ],
+        //     "mid" => "{mid}",
+        //     "text" => "supersport",
+        //     "reply_to" => [
+        //         "mid" => "{quoted message mid}",
+        //     ],
         // ]
         // ------------------------------------------------
-        // << Instagram reply to >>
+        // << reply to a story >> (Instagram)
         // [
-        //     "mid" => "{mid}"
-        //     "text" => "reply event"
+        //     "mid" => "{mid}",
+        //     "text" => "reply event",
         //     "reply_to" => [
         //         "story" => [
-        //             "url" => "{url}"
-        //             "id" => "18171245791202044"
-        //         ]
-        //     ]
+        //             "url" => "{url}",
+        //             "id" => "18171245791202044",
+        //         ],
+        //     ],
         // ]
 
         $replyTo = $callbackData['reply_to'] ?? null;
