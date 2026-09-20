@@ -60,6 +60,20 @@ class EventFactoryTest extends TestCase
         self::assertEquals($expectedEvent, $event);
     }
 
+    /**
+     * Meta delivers thread system notices as `message.admin_text` (for instance when its
+     * built-in AI agent hands a conversation over to a human). They carry no `mid`, and
+     * Model\Callback\Message::create() reads $callbackData['mid'] without a default, so
+     * before this guard the whole webhook request died with "Undefined array key mid".
+     */
+    public function testMessageEventWithoutMessageIdIsSkipped(): void
+    {
+        $json = file_get_contents(__DIR__ . '/../../Mocks/Event/message_admin_text.json');
+        $array = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertNull(EventFactory::create($array));
+    }
+
     public function testMessageEvent(): void
     {
         $json = file_get_contents(__DIR__ . '/../../Mocks/Event/message.json');

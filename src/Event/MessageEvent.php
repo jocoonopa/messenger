@@ -67,6 +67,18 @@ class MessageEvent extends AbstractEvent
             return null;
         }
 
+        // Meta sends system notices in the thread as `message.admin_text` — for example
+        // when its built-in AI agent hands a conversation over to a human. Those carry no
+        // `mid`, no `text` and no `attachments`, and Message::create() reads
+        // $callbackData['mid'] without a default, so it raises "Undefined array key mid"
+        // and takes the whole webhook request down with it.
+        //
+        // Without a mid there is nothing to key the message on, so treat it the same way
+        // as a missing sender: return null and let Entry::create() skip it.
+        if (blank(Arr::get($payload, 'message.mid'))) {
+            return null;
+        }
+
         $message = Message::create($payload['message']);
 
         return new self($senderId, $recipientId, $timestamp, $message);
