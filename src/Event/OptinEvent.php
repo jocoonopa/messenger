@@ -52,7 +52,7 @@ class OptinEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = Arr::get($payload, 'sender.id');
+        $senderId = Arr::get($payload, 'sender.id') ?? '';
         $recipientId = Arr::get($payload, 'recipient.id');
         $timestamp = Arr::get($payload, 'timestamp');
         $optin = Optin::create(Arr::get($payload, 'optin'));

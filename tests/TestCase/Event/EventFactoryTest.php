@@ -170,6 +170,28 @@ class EventFactoryTest extends TestCase
         self::assertSame('PASS_THROUGH_PARAM', $optin->getRef());
     }
 
+    /**
+     * Meta 的行銷訊息退訂（STOP_NOTIFICATIONS）不帶 sender，仍要解析成 OptinEvent，sender 為空字串。
+     */
+    public function testOptinEventWithoutSender(): void
+    {
+        $json = file_get_contents(__DIR__ . '/../../Mocks/Event/optin_notification_messages_stop.json');
+
+        $array = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        $event = EventFactory::create($array);
+
+        self::assertInstanceOf(OptinEvent::class, $event);
+
+        self::assertSame('', $event->getSenderId());
+
+        self::assertSame('PAGE_ID', $event->getRecipientId());
+
+        self::assertSame('NOTIFICATION_MESSAGES_TOKEN', $event->getOptin()->getNotificationMessagesToken());
+
+        self::assertSame('STOP_NOTIFICATIONS', $event->getOptin()->getNotificationMessagesStatus());
+    }
+
     public function testAccountLinkingEvent(): void
     {
         $json = file_get_contents(__DIR__ . '/../../Mocks/Event/account_linking.json');
