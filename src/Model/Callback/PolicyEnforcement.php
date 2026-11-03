@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class PolicyEnforcement
 {
     /**
@@ -40,8 +42,8 @@ class PolicyEnforcement
      */
     public static function create(array $callbackData): self
     {
-        $reason = $callbackData['reason'] ?? null;
+        $reason = Arr::get($callbackData, 'reason');
 
-        return new self($callbackData['action'], $reason);
+        return new self(Arr::get($callbackData, 'action'), $reason);
     }
 }

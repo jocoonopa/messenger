@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\CheckoutUpdate;
 
 class CheckoutUpdateEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class CheckoutUpdateEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $checkoutUpdate = CheckoutUpdate::create($payload['checkout_update']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $checkoutUpdate = CheckoutUpdate::create(Arr::get($payload, 'checkout_update'));
 
         return new self($senderId, $recipientId, $timestamp, $checkoutUpdate);
     }

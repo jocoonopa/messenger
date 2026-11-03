@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\Payment;
 
 class PaymentEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class PaymentEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $payment = Payment::create($payload['payment']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $payment = Payment::create(Arr::get($payload, 'payment'));
 
         return new self($senderId, $recipientId, $timestamp, $payment);
     }

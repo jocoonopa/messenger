@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\MessageEcho;
 
 class MessageEchoEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class MessageEchoEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $message = MessageEcho::create($payload['message']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $message = MessageEcho::create(Arr::get($payload, 'message'));
 
         return new self($senderId, $recipientId, $timestamp, $message);
     }

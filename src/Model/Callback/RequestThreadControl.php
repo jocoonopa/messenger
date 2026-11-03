@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class RequestThreadControl
 {
     /**
@@ -40,6 +42,6 @@ class RequestThreadControl
      */
     public static function create(array $callbackData): self
     {
-        return new self($callbackData['requested_owner_app_id'], $callbackData['metadata'] ?? null);
+        return new self(Arr::get($callbackData, 'requested_owner_app_id'), Arr::get($callbackData, 'metadata'));
     }
 }

@@ -82,6 +82,6 @@ class Entry
             }
         }
 
-        return new self($entry['id'], $entry['time'], $events);
+        return new self(Arr::get($entry, 'id'), Arr::get($entry, 'time'), $events);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\PolicyEnforcement;
 
 class PolicyEnforcementEvent extends AbstractEvent
@@ -55,9 +56,9 @@ class PolicyEnforcementEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = isset($payload['sender']) ? $payload['sender']['id'] : '';
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
+        $senderId = Arr::get($payload, 'sender.id') ?? '';
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
         $policyEnforcement = PolicyEnforcement::create($payload['policy-enforcement']);
 
         return new self($senderId, $recipientId, $timestamp, $policyEnforcement);

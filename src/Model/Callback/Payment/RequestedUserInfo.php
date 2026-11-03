@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback\Payment;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Common\Address;
 
 class RequestedUserInfo
@@ -68,11 +69,11 @@ class RequestedUserInfo
      */
     public static function create(array $callbackData): self
     {
-        $shippingAddress = Address::fromPayload($callbackData['shipping_address']);
+        $shippingAddress = Address::fromPayload(Arr::get($callbackData, 'shipping_address'));
 
-        $contactEmail = $callbackData['contact_email'] ?? null;
-        $contactPhone = $callbackData['contact_phone'] ?? null;
+        $contactEmail = Arr::get($callbackData, 'contact_email');
+        $contactPhone = Arr::get($callbackData, 'contact_phone');
 
-        return new self($shippingAddress, $callbackData['contact_name'], $contactEmail, $contactPhone);
+        return new self($shippingAddress, Arr::get($callbackData, 'contact_name'), $contactEmail, $contactPhone);
     }
 }

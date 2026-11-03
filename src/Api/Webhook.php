@@ -70,18 +70,18 @@ class Webhook extends AbstractApi
         }
 
         $params = $this->request->getQueryParams();
-        if (!isset($params['hub_verify_token'])) {
+        if (Arr::get($params, 'hub_verify_token') === null) {
             return false;
         }
 
-        return $params['hub_mode'] === 'subscribe' && $params['hub_verify_token'] === $this->verifyToken;
+        return Arr::get($params, 'hub_mode') === 'subscribe' && Arr::get($params, 'hub_verify_token') === $this->verifyToken;
     }
 
     public function challenge(): ?string
     {
         $params = $this->request->getQueryParams();
 
-        return $params['hub_challenge'] ?? null;
+        return Arr::get($params, 'hub_challenge');
     }
 
     public function subscribe(): WebhookResponse
@@ -103,8 +103,8 @@ class Webhook extends AbstractApi
 
         $decodedBody = $this->getDecodedBody();
 
-        $object = $decodedBody['object'] ?? null;
-        $entry = $decodedBody['entry'] ?? null;
+        $object = Arr::get($decodedBody, 'object');
+        $entry = Arr::get($decodedBody, 'entry');
 
         return in_array($object, [
             'page', 'instagram', 'whatsapp_business_account',
@@ -172,7 +172,7 @@ class Webhook extends AbstractApi
             $decodedBody = $this->getDecodedBody();
 
             $hydrated = [];
-            foreach ($decodedBody['entry'] as $entry) {
+            foreach (Arr::get($decodedBody, 'entry') ?? [] as $entry) {
                 $hydrated[] = Entry::create(
                     entry: $entry,
                     object: Arr::get($decodedBody, 'object'),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\GamePlay;
 
 class GamePlayEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class GamePlayEvent extends AbstractEvent
      */
     public static function create(array $payload)
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $gamePlay = GamePlay::create($payload['game_play']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $gamePlay = GamePlay::create(Arr::get($payload, 'game_play'));
 
         return new self($senderId, $recipientId, $timestamp, $gamePlay);
     }

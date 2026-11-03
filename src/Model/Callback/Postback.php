@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Postback
 {
     /**
@@ -77,10 +79,10 @@ class Postback
      */
     public static function create(array $callbackData): self
     {
-        $payload = $callbackData['payload'] ?? null;
-        $referral = isset($callbackData['referral']) ? Referral::create($callbackData['referral']) : null;
-        $mid = isset($callbackData['mid']) ? $callbackData['mid'] : null;
+        $payload = Arr::get($callbackData, 'payload');
+        $referral = Arr::get($callbackData, 'referral') !== null ? Referral::create(Arr::get($callbackData, 'referral')) : null;
+        $mid = Arr::get($callbackData, 'mid');
 
-        return new self($callbackData['title'], $payload, $referral, $mid);
+        return new self(Arr::get($callbackData, 'title'), $payload, $referral, $mid);
     }
 }

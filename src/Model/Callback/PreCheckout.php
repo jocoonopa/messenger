@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\Payment\RequestedUserInfo;
 use Kerox\Messenger\Model\Common\Address;
 
@@ -64,8 +65,8 @@ class PreCheckout
      */
     public static function create(array $callbackData): self
     {
-        $requestedUserInfo = RequestedUserInfo::create($callbackData['requested_user_info']);
+        $requestedUserInfo = RequestedUserInfo::create(Arr::get($callbackData, 'requested_user_info'));
 
-        return new self($callbackData['payload'], $requestedUserInfo, $callbackData['amount']);
+        return new self(Arr::get($callbackData, 'payload'), $requestedUserInfo, Arr::get($callbackData, 'amount'));
     }
 }

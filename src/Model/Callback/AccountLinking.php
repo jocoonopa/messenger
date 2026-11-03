@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class AccountLinking
 {
     /**
@@ -45,8 +47,8 @@ class AccountLinking
      */
     public static function create(array $callbackData): self
     {
-        $authorizationCode = $callbackData['authorization_code'] ?? null;
+        $authorizationCode = Arr::get($callbackData, 'authorization_code');
 
-        return new self($callbackData['status'], $authorizationCode);
+        return new self(Arr::get($callbackData, 'status'), $authorizationCode);
     }
 }

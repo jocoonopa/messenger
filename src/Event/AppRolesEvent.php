@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\AppRoles;
 
 class AppRolesEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class AppRolesEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = isset($payload['sender']) ? $payload['sender']['id'] : '';
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $appRoles = AppRoles::create($payload['app_roles']);
+        $senderId = Arr::get($payload, 'sender.id') ?? '';
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $appRoles = AppRoles::create(Arr::get($payload, 'app_roles'));
 
         return new self($senderId, $recipientId, $timestamp, $appRoles);
     }

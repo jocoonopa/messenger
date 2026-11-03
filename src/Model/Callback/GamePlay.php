@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class GamePlay
 {
     /**
@@ -91,12 +93,12 @@ class GamePlay
     public static function create(array $callbackData): self
     {
         return new self(
-            $callbackData['game_id'],
-            $callbackData['player_id'],
-            $callbackData['context_type'],
-            $callbackData['context_id'],
-            $callbackData['score'],
-            $callbackData['payload']
+            Arr::get($callbackData, 'game_id'),
+            Arr::get($callbackData, 'player_id'),
+            Arr::get($callbackData, 'context_type'),
+            Arr::get($callbackData, 'context_id'),
+            Arr::get($callbackData, 'score'),
+            Arr::get($callbackData, 'payload')
         );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\TakeThreadControl;
 
 class TakeThreadControlEvent extends AbstractEvent
@@ -55,10 +56,10 @@ class TakeThreadControlEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $takeThreadControl = TakeThreadControl::create($payload['take_thread_control']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $takeThreadControl = TakeThreadControl::create(Arr::get($payload, 'take_thread_control'));
 
         return new self($senderId, $recipientId, $timestamp, $takeThreadControl);
     }

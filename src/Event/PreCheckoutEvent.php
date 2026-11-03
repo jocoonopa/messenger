@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\PreCheckout;
 
 class PreCheckoutEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class PreCheckoutEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $payment = PreCheckout::create($payload['pre_checkout']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $payment = PreCheckout::create(Arr::get($payload, 'pre_checkout'));
 
         return new self($senderId, $recipientId, $timestamp, $payment);
     }

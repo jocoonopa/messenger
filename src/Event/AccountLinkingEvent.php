@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\AccountLinking;
 
 class AccountLinkingEvent extends AbstractEvent
@@ -51,10 +52,10 @@ class AccountLinkingEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $timestamp = $payload['timestamp'];
-        $accountLinking = AccountLinking::create($payload['account_linking']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $timestamp = Arr::get($payload, 'timestamp');
+        $accountLinking = AccountLinking::create(Arr::get($payload, 'account_linking'));
 
         return new self($senderId, $recipientId, $timestamp, $accountLinking);
     }

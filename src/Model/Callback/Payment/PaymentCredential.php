@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback\Payment;
 
+use Illuminate\Support\Arr;
+
 class PaymentCredential
 {
     /**
@@ -107,19 +109,19 @@ class PaymentCredential
      */
     public static function create(array $callbackData): self
     {
-        $tokenizedCard = $callbackData['tokenized_card'] ?? null;
-        $tokenizedCvv = $callbackData['tokenized_cvv'] ?? null;
-        $tokenExpiryMonth = $callbackData['token_expiry_month'] ?? null;
-        $tokenExpiryYear = $callbackData['token_expiry_year'] ?? null;
+        $tokenizedCard = Arr::get($callbackData, 'tokenized_card');
+        $tokenizedCvv = Arr::get($callbackData, 'tokenized_cvv');
+        $tokenExpiryMonth = Arr::get($callbackData, 'token_expiry_month');
+        $tokenExpiryYear = Arr::get($callbackData, 'token_expiry_year');
 
         return new self(
-            $callbackData['provider_type'],
-            $callbackData['charge_id'],
+            Arr::get($callbackData, 'provider_type'),
+            Arr::get($callbackData, 'charge_id'),
             $tokenizedCard,
             $tokenizedCvv,
             $tokenExpiryMonth,
             $tokenExpiryYear,
-            $callbackData['fb_payment_id']
+            Arr::get($callbackData, 'fb_payment_id')
         );
     }
 }

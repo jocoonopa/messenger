@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Referral
 {
     /**
@@ -51,9 +53,9 @@ class Referral
      */
     public static function create(array $callbackData): self
     {
-        $ref = $callbackData['ref'] ?? null;
-        $source = $callbackData['source'] ?? null;
-        $type = $callbackData['type'] ?? null;
+        $ref = Arr::get($callbackData, 'ref');
+        $source = Arr::get($callbackData, 'source');
+        $type = Arr::get($callbackData, 'type');
 
         return new self($ref, $source, $type);
     }

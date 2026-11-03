@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class MessageEcho extends Message
 {
     /**
@@ -60,16 +62,16 @@ class MessageEcho extends Message
      */
     public static function create(array $callbackData)
     {
-        $appId = $callbackData['app_id'] ?? null;
-        $metadata = $callbackData['metadata'] ?? null;
-        $text = $callbackData['text'] ?? null;
-        $quickReply = $callbackData['quick_reply']['payload'] ?? null;
-        $attachments = $callbackData['attachments'] ?? [];
+        $appId = Arr::get($callbackData, 'app_id');
+        $metadata = Arr::get($callbackData, 'metadata');
+        $text = Arr::get($callbackData, 'text');
+        $quickReply = Arr::get($callbackData, 'quick_reply.payload');
+        $attachments = Arr::get($callbackData, 'attachments') ?? [];
 
         return new self(
             true,
             $appId,
-            $callbackData['mid'],
+            Arr::get($callbackData, 'mid'),
             $metadata,
             $text,
             $quickReply,

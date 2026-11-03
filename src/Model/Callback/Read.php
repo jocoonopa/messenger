@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Read
 {
     /**
@@ -29,6 +31,6 @@ class Read
      */
     public static function create(array $callbackData): self
     {
-        return new self(isset($callbackData['watermark']) ? $callbackData['watermark'] : 0);
+        return new self(Arr::get($callbackData, 'watermark') ?? 0);
     }
 }

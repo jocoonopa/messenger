@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Common\Address;
 
 class CheckoutUpdate
@@ -42,8 +43,8 @@ class CheckoutUpdate
      */
     public static function create(array $callbackData): self
     {
-        $shippingAddress = Address::fromPayload($callbackData['shipping_address']);
+        $shippingAddress = Address::fromPayload(Arr::get($callbackData, 'shipping_address'));
 
-        return new self($callbackData['payload'], $shippingAddress);
+        return new self(Arr::get($callbackData, 'payload'), $shippingAddress);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Delivery
 {
     /**
@@ -40,8 +42,8 @@ class Delivery
      */
     public static function create(array $callbackData): self
     {
-        $messageIds = $callbackData['mids'] ?? [];
+        $messageIds = Arr::get($callbackData, 'mids') ?? [];
 
-        return new self($callbackData['watermark'], $messageIds);
+        return new self(Arr::get($callbackData, 'watermark'), $messageIds);
     }
 }

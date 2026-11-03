@@ -61,7 +61,7 @@ class EventFactory
             if (\array_key_exists($key, self::EVENTS)) {
                 // CommentEvent::class
                 $className = self::EVENTS[$key];
-                if (isset($payload['message']['is_echo'])) {
+                if (Arr::get($payload, 'message.is_echo') !== null) {
                     $className = MessageEchoEvent::class;
                 }
 

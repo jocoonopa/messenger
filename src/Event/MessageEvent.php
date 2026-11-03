@@ -79,7 +79,7 @@ class MessageEvent extends AbstractEvent
             return null;
         }
 
-        $message = Message::create($payload['message']);
+        $message = Message::create(Arr::get($payload, 'message'));
 
         return new self($senderId, $recipientId, $timestamp, $message);
     }

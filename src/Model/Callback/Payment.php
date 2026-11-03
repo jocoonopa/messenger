@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\Payment\PaymentCredential;
 use Kerox\Messenger\Model\Callback\Payment\RequestedUserInfo;
 use Kerox\Messenger\Model\Common\Address;
@@ -92,15 +93,15 @@ class Payment
      */
     public static function create(array $callbackData): self
     {
-        $requestedUserInfo = RequestedUserInfo::create($callbackData['requested_user_info']);
-        $paymentCredential = PaymentCredential::create($callbackData['payment_credential']);
+        $requestedUserInfo = RequestedUserInfo::create(Arr::get($callbackData, 'requested_user_info'));
+        $paymentCredential = PaymentCredential::create(Arr::get($callbackData, 'payment_credential'));
 
         return new self(
-            $callbackData['payload'],
+            Arr::get($callbackData, 'payload'),
             $requestedUserInfo,
             $paymentCredential,
-            $callbackData['amount'],
-            $callbackData['shipping_option_id']
+            Arr::get($callbackData, 'amount'),
+            Arr::get($callbackData, 'shipping_option_id')
         );
     }
 }

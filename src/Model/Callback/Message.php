@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Message
 {
     /**
@@ -236,9 +238,9 @@ class Message
      */
     public static function create(array $callbackData)
     {
-        $text = $callbackData['text'] ?? null;
-        $attachments = $callbackData['attachments'] ?? [];
-        $quickReply = $callbackData['quick_reply']['payload'] ?? null;
+        $text = Arr::get($callbackData, 'text');
+        $attachments = Arr::get($callbackData, 'attachments') ?? [];
+        $quickReply = Arr::get($callbackData, 'quick_reply.payload');
 
         // `reply_to` carries one of two shapes. Which one arrives depends on what the
         // user replied to, NOT on the platform: Messenger and Instagram both send
@@ -265,14 +267,14 @@ class Message
         //     ],
         // ]
 
-        $replyTo = $callbackData['reply_to'] ?? null;
-        $entities = $callbackData['nlp']['entities'] ?? [];
-        $traits = $callbackData['nlp']['traits'] ?? [];
-        $detectedLocales = $callbackData['nlp']['detected_locales'] ?? [];
-        $isunsupported = $callbackData['is_unsupported'] ?? false;
+        $replyTo = Arr::get($callbackData, 'reply_to');
+        $entities = Arr::get($callbackData, 'nlp.entities') ?? [];
+        $traits = Arr::get($callbackData, 'nlp.traits') ?? [];
+        $detectedLocales = Arr::get($callbackData, 'nlp.detected_locales') ?? [];
+        $isunsupported = Arr::get($callbackData, 'is_unsupported') ?? false;
 
         return new self(
-            $callbackData['mid'],
+            Arr::get($callbackData, 'mid'),
             $text,
             $quickReply,
             $attachments,

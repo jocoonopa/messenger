@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Model\Callback;
 
+use Illuminate\Support\Arr;
+
 class Reaction
 {
     public const REACTION_SMILE = 'smile';
@@ -75,10 +77,10 @@ class Reaction
     public static function create(array $callbackData): self
     {
         return new self(
-            isset($callbackData['reaction']) ? $callbackData['reaction'] : '',
-            isset($callbackData['emoji']) ? $callbackData['emoji'] : '',
-            isset($callbackData['action']) ? $callbackData['action'] : '',
-            isset($callbackData['mid']) ? $callbackData['mid'] : ''
+            Arr::get($callbackData, 'reaction') ?? '',
+            Arr::get($callbackData, 'emoji') ?? '',
+            Arr::get($callbackData, 'action') ?? '',
+            Arr::get($callbackData, 'mid') ?? ''
         );
     }
 }

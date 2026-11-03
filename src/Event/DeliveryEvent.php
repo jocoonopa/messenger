@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kerox\Messenger\Event;
 
+use Illuminate\Support\Arr;
 use Kerox\Messenger\Model\Callback\Delivery;
 
 class DeliveryEvent extends AbstractEvent
@@ -40,9 +41,9 @@ class DeliveryEvent extends AbstractEvent
      */
     public static function create(array $payload): self
     {
-        $senderId = $payload['sender']['id'];
-        $recipientId = $payload['recipient']['id'];
-        $delivery = Delivery::create($payload['delivery']);
+        $senderId = Arr::get($payload, 'sender.id');
+        $recipientId = Arr::get($payload, 'recipient.id');
+        $delivery = Delivery::create(Arr::get($payload, 'delivery'));
 
         return new self($senderId, $recipientId, $delivery);
     }
